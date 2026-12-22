@@ -1,0 +1,73 @@
+
+# ==================================
+# Maven Build Files
+# ==================================
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# ==================================
+# Java Compiled Files
+# ==================================
+*.class
+*.jar
+*.war
+*.ear
+
+# ==================================
+# Log Files
+# ==================================
+*.log
+logs/
+
+# ==================================
+# IDE Configuration
+# ==================================
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+.metadata/
+
+# VS Code
+.vscode/
+
+# ==================================
+# Operating System Files
+# ==================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==================================
+# Temporary Files
+# ==================================
+*.tmp
+*.temp
+*.swp
+*.bak
+*~
+
+# ==================================
+# Environment and Secrets
+# ==================================
+.env
+.env.*
+!.env.example
+
+# ==================================
+# Test Reports and Coverage
+# ==================================
+surefire-reports/
+failsafe-reports/
+coverage/
