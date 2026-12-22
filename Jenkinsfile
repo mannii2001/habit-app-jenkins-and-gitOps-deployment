@@ -36,6 +36,7 @@ pipeline {
                             -Dsonar.sourceEncoding=UTF-8
                         """
                     }
+                }
             }
         }
         stage('Quality Gate'){
@@ -57,3 +58,4 @@ pipeline {
         }
     }
 }
+
