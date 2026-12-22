@@ -6,11 +6,26 @@ pipeline {
         jdk 'JDK21'
     }
 
+    environment {
+        NEXUS_URL_HABIT_APP = '10.0.20.34:8082'
+    }
+
     stages {
         stage('Checkout') {
             steps {
                 git branch: 'main',
                     url: 'https://github.com/mannii2001/habit-app-jenkins-and-gitOps-deployment.git'
+
+                script {
+
+                    env.GIT_SHA = sh(
+                        script: 'git rev-parse HEAD',
+                        returnStdout: true
+                    ).trim()
+
+
+                    echo "Git SHA: ${GIT_SHA}"
+                }
             }
         }
 
@@ -45,6 +60,33 @@ pipeline {
 
                 timeout(time: 10, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                echo 'Building Docker image for habit-app...'
+                 sh """
+                            docker build -t habit-app:${env.GIT_SHA} .
+                    """
+            }
+        }
+
+        stage('Push Docker Image') {
+           steps{
+                withCredentials(bindings: [usernamePassword(credentialsId: 'nexus-credentials', usernameVariable: 'NEXUS_USERNAME', passwordVariable: 'NEXUS_PASSWORD')]) {
+                    script {
+                        echo "Pushing Docker image to Nexus Repository"
+                       
+                        sh """
+                            docker login -u $NEXUS_USERNAME -p $NEXUS_PASSWORD ${NEXUS_URL_HABIT_APP}
+                            docker tag habit-app:${env.GIT_SHA} ${NEXUS_URL_HABIT_APP}/repository/docker-repo/habit-app:${env.GIT_SHA}
+                            docker push ${NEXUS_URL_HABIT_APP}/repository/docker-repo/habit-app:${env.GIT_SHA}
+                            docker logout ${NEXUS_URL_HABIT_APP}
+                        """
+
+                    }
                 }
             }
         }
