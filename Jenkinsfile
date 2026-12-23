@@ -8,6 +8,8 @@ pipeline {
 
     environment {
         NEXUS_URL_HABIT_APP = '10.0.20.34:8082'
+        GITOPS_REPO = 'github.com/mannii2001/habit-tracker-gitops-only.git'
+        HELM_PATH = 'helm/habit-tracker'
     }
 
     stages {
@@ -23,7 +25,12 @@ pipeline {
                         returnStdout: true
                     ).trim()
 
+                    env.IMAGE_TAG = sh(
+                        script: 'git rev-parse HEAD',
+                        returnStdout: true
+                    ).trim()
 
+                    echo "Image Tag: ${IMAGE_TAG}"
                     echo "Git SHA: ${GIT_SHA}"
                 }
             }
@@ -87,6 +94,34 @@ pipeline {
                         """
 
                     }
+                }
+            }
+        }
+
+        stage('Update GitOps Repo') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'github-pat-creds',
+                    usernameVariable: 'GIT_USER',
+                    passwordVariable: 'GIT_TOKEN'
+                )]) {
+                    sh '''
+                        set -e
+                        rm -rf gitops-repo
+
+                        git clone "https://${GIT_USER}:${GIT_TOKEN}@${GITOPS_REPO}" gitops-repo
+                        cd gitops-repo
+
+                        sed -i 's|^  tag:.*|  tag: "'"${IMAGE_TAG}"'"|' "${HELM_PATH}/values.yaml"
+
+                        git diff "${HELM_PATH}/values.yaml"
+
+                        git config user.name "jenkins-ci"
+                        git config user.email "jenkins@local"
+                        git add "${HELM_PATH}/values.yaml"
+                        git commit -m "chore: update image tag to ${IMAGE_TAG}"
+                        git push origin main
+                    '''
                 }
             }
         }
